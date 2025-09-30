@@ -3,6 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Product;
+use App\Models\Category;
+use App\Models\Supplier;
+use App\Http\Requests\ProductRequest;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -13,7 +18,11 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
+        $products = Product::with('category')->paginate(10);
+        $categories = Category::all();
+        $suppliers = Supplier::all();
+
+        return view('products.index', compact('products', 'categories', 'suppliers'));
     }
 
     /**
@@ -32,9 +41,14 @@ class ProductController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(ProductRequest $request)
     {
-        //
+        $data = $request->validated();
+        $data['created_by'] = auth()->id();
+        DB::transaction(function () use ($data) {
+            Product::create($data);
+        });
+        return redirect()->route('products.index')->with('success', 'Product created successfully.');
     }
 
     /**
@@ -66,9 +80,15 @@ class ProductController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(ProductRequest $request, $id)
     {
-        //
+        $data = $request->validated();
+        $product = Product::findOrFail($id);
+        DB::transaction(function () use ($product, $data) {
+            $product->update($data);
+        });
+
+        return redirect()->route('products.index')->with('success', 'Product updated successfully.');
     }
 
     /**
@@ -79,6 +99,15 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-        //
+        if(auth()->user()->role !== 'admin') {
+            return redirect()->route('products.index')->with('error', 'Only admins can delete products.');
+        }
+        $product = Product::findOrFail($id);
+        DB::transaction(function () use ($product) {
+            $product->transactions()->delete();
+            $product->delete();
+        });
+
+        return redirect()->route('products.index')->with('success', 'Product deleted successfully.');
     }
 }

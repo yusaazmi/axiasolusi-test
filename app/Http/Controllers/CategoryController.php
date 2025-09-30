@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Category;
+use App\Http\Requests\CategoryRequest;
+use Illuminate\Support\Facades\DB;
 
 class CategoryController extends Controller
 {
@@ -13,7 +16,8 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        //
+        $categories = Category::paginate(10);
+        return view('categories.index', compact('categories'));
     }
 
     /**
@@ -32,9 +36,14 @@ class CategoryController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(CategoryRequest $request)
     {
-        //
+        $data = $request->validated();
+        $data['created_by'] = auth()->id();
+        DB::transaction(function () use ($data) {
+            Category::create($data);
+        });
+        return redirect()->route('categories.index')->with('success', 'Category created successfully.');
     }
 
     /**
@@ -66,9 +75,14 @@ class CategoryController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(CategoryRequest $request, $id)
     {
-        //
+        $category = Category::findOrFail($id);
+        $data = $request->validated();
+        DB::transaction(function () use ($data, $category) {
+            $category->update($data);
+        });
+        return redirect()->route('categories.index')->with('success', 'Category updated successfully.');
     }
 
     /**
@@ -79,6 +93,14 @@ class CategoryController extends Controller
      */
     public function destroy($id)
     {
-        //
+        if(auth()->user()->role !== 'admin') {
+            return redirect()->route('categories.index')->with('error', 'Only admin users can delete categories.');
+        }
+        $category = Category::findOrFail($id);
+        DB::transaction(function () use ($category) {
+            $category->products()->delete();
+            $category->delete();
+        });
+        return redirect()->route('categories.index')->with('success', 'Category deleted successfully.');
     }
 }
