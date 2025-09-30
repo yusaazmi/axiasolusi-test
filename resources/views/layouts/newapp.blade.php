@@ -9,23 +9,32 @@
 <body>
     
 <main>
-  <div class="container py-4">
+  <div class="container-fluid py-4">
     <header class="pb-3 mb-4 border-bottom">
-      <div class="container">
-          <div class="d-flex align-items-center">
+      {{-- <div class="container"> --}}
+          <div class="d-flex align-items-center mx-3">
               <a href="/" class="text-dark text-decoration-none me-3">
                   <img src="{{asset('logo.jpg')}}" alt="Logo" width="150">
               </a>
   
               <nav class="d-flex gap-3">
                 <a href="{{route('index')}}" class="nav-link text-dark">Dashboard</a>
-                <a href="{{route('products.index')}}" class="nav-link text-dark">Product</a>
-                <a href="{{route('categories.index')}}" class="nav-link text-dark">Categories</a>
-                <a href="{{route('transactions.index')}}" class="nav-link text-dark">Transactions</a>
-                {{-- <a href="{{route('users.index')}}" class="nav-link text-dark">Users</a> --}}
+                @auth
+                  <a href="{{route('products.index')}}" class="nav-link text-dark">Product</a>
+                  <a href="{{route('categories.index')}}" class="nav-link text-dark">Categories</a>
+                  <a href="{{route('transactions.index')}}" class="nav-link text-dark">Transactions</a>
+                  <a href="{{route('suppliers.index')}}" class="nav-link text-dark">Suppliers</a>
+                  <a href="{{route('transactions.report')}}" class="nav-link text-dark">Reports</a>
+                  <a href="{{route('users.index')}}" class="nav-link text-dark">Users</a>
+                @endauth
               </nav>
-  
+              
               <div class="ms-auto">
+                @if(!Auth::check())
+                  <a class="btn btn-outline-primary" href="{{ route('login') }}">
+                      {{ __('Login') }}
+                  </a>
+                @else
                   <a class="btn btn-outline-danger" href="{{ route('logout') }}"
                      onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                       {{ __('Logout') }}
@@ -33,9 +42,10 @@
                   <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                       @csrf
                   </form>
+                @endauth
               </div>
           </div>
-      </div>
+      {{-- </div> --}}
     </header>
     @yield('content')
 

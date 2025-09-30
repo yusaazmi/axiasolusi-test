@@ -11,20 +11,15 @@ class Transaction extends Model
 
     protected $fillable = [
         'product_id',
-        'supplier_id',
         'quantity',
         'total_price',
+        'transaction_date',
         'created_by',
     ];
 
     public function product()
     {
         return $this->belongsTo(Product::class);
-    }
-
-    public function supplier()
-    {
-        return $this->belongsTo(Supplier::class);
     }
 
     public function creator()

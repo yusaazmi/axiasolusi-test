@@ -5,6 +5,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\SupplierController;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,17 +19,19 @@ use App\Http\Controllers\TransactionController;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Route::get('/', function () {
+//     return view('welcome');
+// });
 
 Auth::routes();
 
 // Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-Route::get('dashboard', [DashboardController::class, 'index'])->name('index');
-Route::resource('categories', CategoryController::class);
-Route::resource('products', ProductController::class);
-Route::resource('transactions', TransactionController::class);
-Route::resource('users', UserController::class)
-    ->only(['create','store','destroy'])
-    ->middleware('role:admin');
+Route::get('/', [DashboardController::class, 'index'])->name('index');
+Route::middleware('auth')->group(function () {
+    Route::resource('categories', CategoryController::class);
+    Route::resource('products', ProductController::class);
+    Route::resource('transactions', TransactionController::class);
+    Route::resource('users', UserController::class);
+    Route::resource('suppliers', SupplierController::class);
+    Route::get('reports', [TransactionController::class, 'report'])->name('transactions.report');
+});
