@@ -1,8 +1,7 @@
 # Panduan Penggunaan
 
-Ini adalah aplikasi test PT Axiasolusi 
-Berisi Simple CRUD, relasi model, fitur pengecekan input dan Role permission
-Ini adalah requirement untuk menjalankan aplikasi:
+Ini adalah aplikasi technical test PT Axiasolusi.
+Berikut requirement untuk menjalankan aplikasi:
 
 - [PHP](https://www.php.net/) (versi 7.3.20 atau lebih tinggi)
 - [Composer](https://getcomposer.org/) (versi 2.7 atau lebih tinggi) 
